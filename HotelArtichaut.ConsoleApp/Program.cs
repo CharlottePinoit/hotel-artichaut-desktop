@@ -14,5 +14,17 @@ class Program
 
         bool isReady = await apiClient.IsApiReadyAsync();
         Console.WriteLine($"API prête : {isReady}");
+        
+        string? email = Environment.GetEnvironmentVariable("ARTICHAUT_EMAIL");
+        string? password = Environment.GetEnvironmentVariable("ARTICHAUT_PASSWORD");
+
+        if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(password))
+        {
+            Console.WriteLine("Identifiants manquants : vérifie les variables d'environnement.");
+            return;
+        }
+
+        bool isLoggedIn = await apiClient.LoginAsync(email, password);
+        Console.WriteLine($"Connexion réussie : {isLoggedIn}");
     }
 }
