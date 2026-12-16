@@ -14,7 +14,15 @@ class Program
         {
             apiUrl = "http://localhost:8081/";
         }
-        httpClient.BaseAddress = new Uri(apiUrl);
+        bool isValidUrl = Uri.TryCreate(apiUrl, UriKind.Absolute, out Uri? apiUri)
+                          && (apiUri.Scheme == "http" || apiUri.Scheme == "https");
+        if (!isValidUrl)
+        {
+            Console.WriteLine("Adresse incorrecte. Exemple : http://localhost:8081/");
+            return;
+        }
+
+        httpClient.BaseAddress = apiUri;
         httpClient.Timeout = TimeSpan.FromSeconds(10);
 
         ArtichautApiClient apiClient = new ArtichautApiClient(httpClient);
