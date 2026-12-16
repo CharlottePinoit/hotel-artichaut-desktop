@@ -82,6 +82,11 @@ public class ArtichautApiClient
     // Réservations des clients présents entre deux dates, même s'ils sont arrivés avant
     public async Task<List<Booking>> GetBookingsAsync(DateOnly start, DateOnly end)
     {
+        // Période impossible : mieux vaut une erreur qu'une liste vide trompeuse
+        if (end < start)
+        {
+            throw new ArgumentException("La date de fin doit être après la date de début, ou le même jour.");
+        }
         List<Booking> allBookings = await GetBookingsAsync();
 
         // Where garde seulement les réservations qui respectent la condition (comme filter en JavaScript)

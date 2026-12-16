@@ -52,6 +52,11 @@ class Program
         // 5. On récupère les réservations et on les affiche
         DateOnly start = ConsoleInput.AskDate("Du");
         DateOnly end = ConsoleInput.AskDate("Au");
+        if (end < start)
+        {
+            Console.WriteLine("La date de fin doit être après la date de début, ou le même jour.");
+            return;
+        }
         List<Booking> bookings = await apiClient.GetBookingsAsync(start, end);
 
         BookingDisplay.Show(bookings);
