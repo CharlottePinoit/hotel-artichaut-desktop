@@ -50,8 +50,8 @@ class Program
         Console.WriteLine("Connexion réussie");
         
         // 5. On récupère les réservations et on les affiche
-        DateOnly start = new DateOnly(2026, 11, 20);
-        DateOnly end = new DateOnly(2026, 11, 24);
+        DateOnly start = ConsoleInput.AskDate("Du");
+        DateOnly end = ConsoleInput.AskDate("Au");
         List<Booking> bookings = await apiClient.GetBookingsAsync(start, end);
 
         BookingDisplay.Show(bookings);

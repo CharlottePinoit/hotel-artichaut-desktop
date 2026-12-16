@@ -53,4 +53,23 @@ public static class ConsoleInput
         Console.WriteLine();
         return text;
     }
+    // Demande une date, et recommence tant que la réponse n'est pas une date correcte
+    public static DateOnly AskDate(string question)
+    {
+        // Exemple écrit au format de la machine : 16/12/2026 en France, 12/16/2026 aux États-Unis
+        DateOnly today = DateOnly.FromDateTime(DateTime.Today);
+
+        while (true)
+        {
+            Console.Write($"{question} (ex. {today}) : ");
+
+            // TryParse essaie de transformer le texte en date, au format de la machine
+            if (DateOnly.TryParse(Console.ReadLine(), out DateOnly date))
+            {
+                return date;
+            }
+
+            Console.WriteLine("Date incorrecte, réessaie.");
+        }
+    }
 }
