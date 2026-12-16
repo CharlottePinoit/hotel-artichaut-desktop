@@ -20,7 +20,14 @@ class Program
         ArtichautApiClient apiClient = new ArtichautApiClient(httpClient);
 
         bool isReady = await apiClient.IsApiReadyAsync();
-        Console.WriteLine($"API prête : {isReady}");
+        if (!isReady)
+        {
+            Console.WriteLine($"L'API ne répond pas à l'adresse {apiUrl}");
+            Console.WriteLine("Vérifie que le back tourne et que le port est le bon.");
+            return;
+        }
+
+        Console.WriteLine("API prête");
         
         string email = ReadOrAsk("ARTICHAUT_EMAIL", "Email : ", false);
         string password = ReadOrAsk("ARTICHAUT_PASSWORD", "Mot de passe : ", true);
