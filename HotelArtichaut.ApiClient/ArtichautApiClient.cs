@@ -94,4 +94,18 @@ public class ArtichautApiClient
             .Where(booking => booking.CheckInDate <= end && booking.CheckOutDate >= start)
             .ToList();
     }
+    // Chambres libres entre deux dates, pour un nombre de personnes donné
+    public async Task<List<AvailableRoom>> GetAvailableRoomsAsync(DateOnly checkIn, DateOnly checkOut, int guestNumber)
+    {
+        // 1. On remplit la question et on l'envoie
+        RequestRoom request = new RequestRoom(checkIn, checkOut, guestNumber);
+        HttpResponseMessage response = await _httpClient.PostAsJsonAsync("rooms/available", request);
+
+        // 2. Si l'API répond par une erreur, on la signale
+        response.EnsureSuccessStatusCode();
+
+        // 3. On lit la liste des chambres (liste vide s'il n'y a rien)
+        List<AvailableRoom>? rooms = await response.Content.ReadFromJsonAsync<List<AvailableRoom>>();
+        return rooms ?? [];
+    }
 }
