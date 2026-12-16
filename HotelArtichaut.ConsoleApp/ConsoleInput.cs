@@ -72,4 +72,19 @@ public static class ConsoleInput
             Console.WriteLine("Date incorrecte, réessaie.");
         }
     }
+    // Demande un nombre entier d'au moins 1, et recommence tant que la réponse n'est pas correcte
+    public static int AskNumber(string question)
+    {
+        while (true)
+        {
+            Console.Write($"{question} : ");
+
+            if (int.TryParse(Console.ReadLine(), out int number) && number >= 1)
+            {
+                return number;
+            }
+
+            Console.WriteLine("Nombre incorrect, réessaie.");
+        }
+    }
 }

@@ -49,7 +49,7 @@ class Program
 
         Console.WriteLine("Connexion réussie");
         
-        // 5. On récupère les réservations et on les affiche
+        // 5. On récupère les réservations d'une période et on les affiche
         DateOnly start = ConsoleInput.AskDate("Réservations du");
         DateOnly end = ConsoleInput.AskDate("Réservations au");
         if (end < start)
@@ -62,10 +62,11 @@ class Program
         BookingDisplay.Show(bookings);
         
         // 6. On récupère les chambres disponibles et on les affiche
-        DateOnly checkIn = new DateOnly(2026, 12, 30);
-        DateOnly checkOut = new DateOnly(2027, 1, 1);
-        List<AvailableRoom> rooms = await apiClient.GetAvailableRoomsAsync(checkIn, checkOut, 2);
-        
+        DateOnly checkIn = ConsoleInput.AskDate("Arrivée le");
+        DateOnly checkOut = ConsoleInput.AskDate("Départ le");
+        int guestNumber = ConsoleInput.AskNumber("Nombre de personnes");
+        List<AvailableRoom> rooms = await apiClient.GetAvailableRoomsAsync(checkIn, checkOut, guestNumber);
+
         Console.WriteLine($"Chambres disponibles du {checkIn} au {checkOut} :");
         RoomDisplay.Show(rooms);
     }
