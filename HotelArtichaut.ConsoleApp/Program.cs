@@ -68,7 +68,18 @@ class Program
 
         while (key.Key != ConsoleKey.Enter)
         {
-            text += key.KeyChar;
+            if (key.Key == ConsoleKey.Backspace)
+            {
+                // Touche Effacer : on enlève le dernier caractère, s'il y en a un
+                if (text.Length > 0)
+                {
+                    text = text.Substring(0, text.Length - 1);
+                }
+            }
+            else
+            {
+                text += key.KeyChar;
+            }
             key = Console.ReadKey(intercept: true);
         }
 
