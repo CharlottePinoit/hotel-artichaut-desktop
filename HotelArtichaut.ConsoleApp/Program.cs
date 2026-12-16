@@ -1,9 +1,17 @@
-﻿namespace HotelArtichaut.ConsoleApp;
+﻿using HotelArtichaut.ApiClient;
+
+namespace HotelArtichaut.ConsoleApp;
 
 class Program
 {
-    static void Main(string[] args)
+    static async Task Main(string[] args)
     {
-        Console.WriteLine("Hello, World!");
+        HttpClient httpClient = new HttpClient();
+        httpClient.BaseAddress = new Uri("http://localhost:8081/");
+
+        ArtichautApiClient apiClient = new ArtichautApiClient(httpClient);
+
+        bool isReady = await apiClient.IsApiReadyAsync();
+        Console.WriteLine($"API prête : {isReady}");
     }
 }
