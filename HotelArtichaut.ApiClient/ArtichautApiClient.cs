@@ -1,3 +1,7 @@
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using HotelArtichaut.ApiClient.Models;
+
 namespace HotelArtichaut.ApiClient;
 
 public class ArtichautApiClient
@@ -26,5 +30,36 @@ public class ArtichautApiClient
             // Délai dépassé : l'API n'a pas répondu à temps
             return false;
         }
+    }
+    public async Task<bool> LoginAsync(string email, string password)
+    {
+        // 1.On exige HTTPS : en HTTP, le mot de passe circulerait en clair (lisible) sur le réseau
+        // Exception : en local, rien ne sort de l'ordinateur
+        Uri? address = _httpClient.BaseAddress;
+        if (address is null || (address.Scheme != Uri.UriSchemeHttps && !address.IsLoopback))
+        {
+            throw new InvalidOperationException("L'adresse de l'API doit être en HTTPS.");
+        }
+        // 2. On montre son email et son mot de passe
+        LoginRequest request = new LoginRequest(email, password);
+        HttpResponseMessage response = await _httpClient.PostAsJsonAsync("auth/login", request);
+
+        // 3. Connexion refusée : on s'arrête là
+        if (!response.IsSuccessStatusCode)
+        {
+            return false;
+        }
+
+        // 4. On lit le badge (le token) dans la réponse
+        AuthResponse? authResponse = await response.Content.ReadFromJsonAsync<AuthResponse>();
+        if (string.IsNullOrEmpty(authResponse?.AccessToken))
+        {
+            return false;
+        }
+
+        // 5. On accroche le badge : il sera présenté à chaque prochain appel
+        _httpClient.DefaultRequestHeaders.Authorization =
+            new AuthenticationHeaderValue("Bearer", authResponse.AccessToken);
+        return true;
     }
 }
