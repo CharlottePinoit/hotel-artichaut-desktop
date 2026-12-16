@@ -1,4 +1,5 @@
 ﻿using HotelArtichaut.ApiClient;
+using HotelArtichaut.ApiClient.Models;
 
 namespace HotelArtichaut.ConsoleApp;
 
@@ -26,5 +27,12 @@ class Program
 
         bool isLoggedIn = await apiClient.LoginAsync(email, password);
         Console.WriteLine($"Connexion réussie : {isLoggedIn}");
+        
+        List<Booking> bookings = await apiClient.GetBookingsAsync();
+
+        foreach (Booking booking in bookings)
+        {
+            Console.WriteLine($"{booking.BookingId} : {booking.Firstname} {booking.Lastname}, du {booking.CheckInDate} au {booking.CheckOutDate}");
+        }
     }
 }

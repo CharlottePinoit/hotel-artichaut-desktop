@@ -62,9 +62,16 @@ public class ArtichautApiClient
             new AuthenticationHeaderValue("Bearer", authResponse.AccessToken);
         return true;
     }
+    
     public void Logout()
     {
         // On décroche le badge : les prochains appels partiront sans token
         _httpClient.DefaultRequestHeaders.Authorization = null;
+    }
+    
+    public async Task<List<Booking>> GetBookingsAsync()
+    {
+        List<Booking>? bookings = await _httpClient.GetFromJsonAsync<List<Booking>>("admin/bookings");
+        return bookings ?? [];
     }
 }
