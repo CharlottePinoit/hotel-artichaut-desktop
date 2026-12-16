@@ -1,5 +1,6 @@
 ﻿using HotelArtichaut.ApiClient;
 using HotelArtichaut.ApiClient.Models;
+using System.Text;
 
 namespace HotelArtichaut.ConsoleApp;
 
@@ -7,6 +8,9 @@ class Program
 {
     static async Task Main(string[] args)
     {
+        // Affiche correctement les accents sur toutes les machines
+        Console.OutputEncoding = Encoding.UTF8;
+        
         HttpClient httpClient = new HttpClient();
         // Adresse de l'API : propre à chaque poste, 8081 par défaut
         string apiUrl = ReadOrAsk("ARTICHAUT_API_URL", "Adresse de l'API (Entrée = http://localhost:8081/) : ", false);
