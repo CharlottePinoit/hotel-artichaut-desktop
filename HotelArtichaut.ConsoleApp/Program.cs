@@ -8,7 +8,9 @@ class Program
     static async Task Main(string[] args)
     {
         HttpClient httpClient = new HttpClient();
-        httpClient.BaseAddress = new Uri("http://localhost:8081/");
+        // Adresse de l'API : propre à chaque poste, 8081 par défaut
+        string apiUrl = Environment.GetEnvironmentVariable("ARTICHAUT_API_URL") ?? "http://localhost:8081/";
+        httpClient.BaseAddress = new Uri(apiUrl);
         httpClient.Timeout = TimeSpan.FromSeconds(10);
 
         ArtichautApiClient apiClient = new ArtichautApiClient(httpClient);
