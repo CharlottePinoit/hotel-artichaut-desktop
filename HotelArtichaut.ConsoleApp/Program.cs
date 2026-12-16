@@ -9,7 +9,11 @@ class Program
     {
         HttpClient httpClient = new HttpClient();
         // Adresse de l'API : propre à chaque poste, 8081 par défaut
-        string apiUrl = Environment.GetEnvironmentVariable("ARTICHAUT_API_URL") ?? "http://localhost:8081/";
+        string apiUrl = ReadOrAsk("ARTICHAUT_API_URL", "Adresse de l'API (Entrée = http://localhost:8081/) : ", false);
+        if (apiUrl == "")
+        {
+            apiUrl = "http://localhost:8081/";
+        }
         httpClient.BaseAddress = new Uri(apiUrl);
         httpClient.Timeout = TimeSpan.FromSeconds(10);
 
