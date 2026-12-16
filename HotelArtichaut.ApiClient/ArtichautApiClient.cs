@@ -33,6 +33,11 @@ public class ArtichautApiClient
     }
     public async Task<bool> LoginAsync(string email, string password)
     {
+        // Sans email ou sans mot de passe, inutile d'appeler l'API
+        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
+        {
+            return false;
+        }
         // 1.On exige HTTPS : en HTTP, le mot de passe circulerait en clair (lisible) sur le réseau
         // Exception : en local, rien ne sort de l'ordinateur
         Uri? address = _httpClient.BaseAddress;
