@@ -18,17 +18,24 @@ class Program
         bool isReady = await apiClient.IsApiReadyAsync();
         Console.WriteLine($"API prête : {isReady}");
         
-        string? email = Environment.GetEnvironmentVariable("ARTICHAUT_EMAIL");
-        string? password = Environment.GetEnvironmentVariable("ARTICHAUT_PASSWORD");
+        string email = ReadOrAsk("ARTICHAUT_EMAIL", "Email : ", false);
+        string password = ReadOrAsk("ARTICHAUT_PASSWORD", "Mot de passe : ", true);
 
         if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(password))
         {
-            Console.WriteLine("Identifiants manquants : vérifie les variables d'environnement.");
+            Console.WriteLine("L'email et le mot de passe sont obligatoires.");
             return;
         }
 
         bool isLoggedIn = await apiClient.LoginAsync(email, password);
-        Console.WriteLine($"Connexion réussie : {isLoggedIn}");
+        
+        if (!isLoggedIn)
+        {
+            Console.WriteLine("Connexion refusée : vérifie l'email et le mot de passe.");
+            return;
+        }
+
+        Console.WriteLine("Connexion réussie");
         
         List<Booking> bookings = await apiClient.GetBookingsAsync();
 
@@ -36,5 +43,36 @@ class Program
         {
             Console.WriteLine($"{booking.BookingId} : {booking.Firstname} {booking.Lastname}, du {booking.CheckInDate} au {booking.CheckOutDate}");
         }
+    }
+    // Lit une variable d'environnement, ou pose la question si elle n'existe pas
+    static string ReadOrAsk(string variableName, string question, bool isSecret)
+    {
+        string? value = Environment.GetEnvironmentVariable(variableName);
+        if (!string.IsNullOrEmpty(value))
+        {
+            return value;
+        }
+
+        Console.Write(question);
+        if (isSecret)
+        {
+            return ReadHidden();
+        }
+        return Console.ReadLine() ?? "";
+    }
+    // Lit un texte sans l'afficher à l'écran
+    static string ReadHidden()
+    {
+        string text = "";
+        ConsoleKeyInfo key = Console.ReadKey(intercept: true);
+
+        while (key.Key != ConsoleKey.Enter)
+        {
+            text += key.KeyChar;
+            key = Console.ReadKey(intercept: true);
+        }
+
+        Console.WriteLine();
+        return text;
     }
 }
