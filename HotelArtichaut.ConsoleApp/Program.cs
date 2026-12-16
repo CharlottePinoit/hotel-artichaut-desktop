@@ -64,6 +64,11 @@ class Program
         // 6. On récupère les chambres disponibles et on les affiche
         DateOnly checkIn = ConsoleInput.AskDate("Arrivée le");
         DateOnly checkOut = ConsoleInput.AskDate("Départ le");
+        if (checkOut <= checkIn)
+        {
+            Console.WriteLine("La date de départ doit être après la date d'arrivée.");
+            return;
+        }
         int guestNumber = ConsoleInput.AskNumber("Nombre de personnes");
         List<AvailableRoom> rooms = await apiClient.GetAvailableRoomsAsync(checkIn, checkOut, guestNumber);
 

@@ -97,6 +97,12 @@ public class ArtichautApiClient
     // Chambres libres entre deux dates, pour un nombre de personnes donné
     public async Task<List<AvailableRoom>> GetAvailableRoomsAsync(DateOnly checkIn, DateOnly checkOut, int guestNumber)
     {
+        // Un séjour dure au moins une nuit. Sinon l'API renvoie une liste vide, et on croirait l'hôtel complet
+        if (checkOut <= checkIn)
+        {
+            throw new ArgumentException("La date de départ doit être après la date d'arrivée.");
+        }
+        
         // 1. On remplit la question et on l'envoie
         RequestRoom request = new RequestRoom(checkIn, checkOut, guestNumber);
         HttpResponseMessage response = await _httpClient.PostAsJsonAsync("rooms/available", request);
