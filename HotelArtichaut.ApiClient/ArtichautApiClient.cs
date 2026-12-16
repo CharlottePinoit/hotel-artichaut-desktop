@@ -79,4 +79,14 @@ public class ArtichautApiClient
         List<Booking>? bookings = await _httpClient.GetFromJsonAsync<List<Booking>>("admin/bookings");
         return bookings ?? [];
     }
+    // Réservations des clients présents entre deux dates, même s'ils sont arrivés avant
+    public async Task<List<Booking>> GetBookingsAsync(DateOnly start, DateOnly end)
+    {
+        List<Booking> allBookings = await GetBookingsAsync();
+
+        // Where garde seulement les réservations qui respectent la condition (comme filter en JavaScript)
+        return allBookings
+            .Where(booking => booking.CheckInDate <= end && booking.CheckOutDate >= start)
+            .ToList();
+    }
 }
