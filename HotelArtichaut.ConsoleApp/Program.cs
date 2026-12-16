@@ -8,6 +8,7 @@ class Program
     {
         HttpClient httpClient = new HttpClient();
         httpClient.BaseAddress = new Uri("http://localhost:8081/");
+        httpClient.Timeout = TimeSpan.FromSeconds(10);
 
         ArtichautApiClient apiClient = new ArtichautApiClient(httpClient);
 

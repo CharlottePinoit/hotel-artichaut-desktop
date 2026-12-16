@@ -11,7 +11,20 @@ public class ArtichautApiClient
 
     public async Task<bool> IsApiReadyAsync()
     {
-        HttpResponseMessage response = await _httpClient.GetAsync("healthz");
-        return response.IsSuccessStatusCode;
+        try
+        {
+            HttpResponseMessage response = await _httpClient.GetAsync("healthz");
+            return response.IsSuccessStatusCode;
+        }
+        catch (HttpRequestException)
+        {
+            // API injoignable : éteinte, ou pas de réseau
+            return false;
+        }
+        catch (TaskCanceledException)
+        {
+            // Délai dépassé : l'API n'a pas répondu à temps
+            return false;
+        }
     }
 }
