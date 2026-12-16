@@ -62,4 +62,9 @@ public class ArtichautApiClient
             new AuthenticationHeaderValue("Bearer", authResponse.AccessToken);
         return true;
     }
+    public void Logout()
+    {
+        // On décroche le badge : les prochains appels partiront sans token
+        _httpClient.DefaultRequestHeaders.Authorization = null;
+    }
 }
