@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="HotelArtichaut.ApiClient/HotelArtichaut.ApiClient.csproj" />
+  <Project Path="HotelArtichaut.ConsoleApp/HotelArtichaut.ConsoleApp.csproj" />
 </Solution>
