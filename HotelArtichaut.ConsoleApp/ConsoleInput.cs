@@ -87,4 +87,21 @@ public static class ConsoleInput
             Console.WriteLine("Nombre incorrect, réessaie.");
         }
     }
+    // Demande un texte, et recommence tant que la réponse est vide
+    public static string AskText(string question)
+    {
+        while (true)
+        {
+            Console.Write($"{question} : ");
+
+            // Trim enlève les espaces au début et à la fin
+            string answer = (Console.ReadLine() ?? "").Trim();
+            if (answer != "")
+            {
+                return answer;
+            }
+
+            Console.WriteLine("Cette information est obligatoire.");
+        }
+    }
 }

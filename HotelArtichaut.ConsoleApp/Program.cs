@@ -74,5 +74,26 @@ class Program
 
         Console.WriteLine($"Chambres disponibles du {checkIn} au {checkOut} :");
         RoomDisplay.Show(rooms);
+        
+        // 7. On réserve une des chambres affichées pour un client
+        string roomNumber = ConsoleInput.AskText("Numéro de la chambre à réserver (ou non)");
+        AvailableRoom? chosenRoom = rooms.FirstOrDefault(room => room.Number == roomNumber);
+        if (chosenRoom is null)
+        {
+            Console.WriteLine("Aucune chambre choisie, rien n'a été réservé.");
+            return;
+        }
+
+        GuestRequest guest = GuestForm.Ask();
+
+        try
+        {
+            BookingConfirmation confirmation = await apiClient.BookRoomAsync(checkIn, checkOut, chosenRoom.RoomId, guestNumber, guest);
+            Console.WriteLine($"Réservation {confirmation.BookingId} créée : {confirmation.TotalPrice:N2} €, statut {confirmation.BookingStatus}");
+        }
+        catch (BookingRefusedException refusal)
+        {
+            Console.WriteLine($"Réservation refusée : {refusal.Message}");
+        }
     }
 }
