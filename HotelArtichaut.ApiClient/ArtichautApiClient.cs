@@ -1,6 +1,8 @@
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using HotelArtichaut.ApiClient.Models;
+using System.Net.Mail;
+using System.Net;
 
 namespace HotelArtichaut.ApiClient;
 
@@ -113,5 +115,96 @@ public class ArtichautApiClient
         // 3. On lit la liste des chambres (liste vide s'il n'y a rien)
         List<AvailableRoom>? rooms = await response.Content.ReadFromJsonAsync<List<AvailableRoom>>();
         return rooms ?? [];
+    }
+    // Réserve une chambre pour un client sans compte, et renvoie la confirmation.
+    // BookingRefusedException : réservation refusée, avec un message à montrer à l'employé
+    public async Task<BookingConfirmation> BookRoomAsync(DateOnly checkIn, DateOnly checkOut, int roomId, int guestNumber, GuestRequest guest)
+    {
+        // 1. Vérifier le client et le séjour, sans appeler l'API
+        CheckGuest(guest);
+
+        DateOnly today = DateOnly.FromDateTime(DateTime.Today);
+        if (checkIn < today)
+        {
+            throw new BookingRefusedException("La date d'arrivée est déjà passée.");
+        }
+
+        if (guestNumber < 1)
+        {
+            throw new BookingRefusedException("Il faut au moins une personne.");
+        }
+
+        // 2. Vérifier la chambre : elle a pu être prise entre-temps, et l'API ne le contrôle pas
+        List<AvailableRoom> availableRooms = await GetAvailableRoomsAsync(checkIn, checkOut, guestNumber);
+        AvailableRoom? room = availableRooms.FirstOrDefault(available => available.RoomId == roomId);
+        if (room is null)
+        {
+            throw new BookingRefusedException("Cette chambre n'est plus disponible à ces dates.");
+        }
+
+        if (guestNumber > room.MaxCapacity)
+        {
+            throw new BookingRefusedException($"Cette chambre accueille {room.MaxCapacity} personnes maximum.");
+        }
+
+        // 3. Envoyer la demande : le séjour et le client
+        BookingRequest booking = new BookingRequest(checkIn, checkOut, [roomId], [guestNumber]);
+        GuestBookingRequest request = new GuestBookingRequest(booking, guest);
+
+        using HttpResponseMessage response = await _httpClient.PostAsJsonAsync("booking/guest", request);
+        if (response.StatusCode == HttpStatusCode.Conflict)
+        {
+            throw new BookingRefusedException("Un compte client existe déjà avec cette adresse email.");
+        }
+        response.EnsureSuccessStatusCode();
+
+        // 4. Lire la confirmation : sans elle, on ne peut pas affirmer que c'est réservé
+        GuestBookingResponse? result = await response.Content.ReadFromJsonAsync<GuestBookingResponse>();
+        if (result?.Booking is null)
+        {
+            throw new InvalidOperationException("L'API n'a pas renvoyé la réservation.");
+        }
+
+        return result.Booking;
+    }
+    // Vérifie les infos du client avec les mêmes règles que le formulaire du site
+    private static void CheckGuest(GuestRequest guest)
+    {
+        string[] requiredFields =
+        [
+            guest.Lastname, guest.Firstname, guest.Email, guest.PhoneNumber,
+            guest.Address.Street, guest.Address.PostalCode, guest.Address.City
+        ];
+
+        // Any : est-ce qu'au moins un des champs est vide ?
+        if (requiredFields.Any(string.IsNullOrWhiteSpace))
+        {
+            throw new BookingRefusedException("Toutes les informations du client sont obligatoires.");
+        }
+
+        // Format nom@domaine.fr : TryCreate vérifie la structure, et on exige un point dans le domaine
+        bool isValidEmail = MailAddress.TryCreate(guest.Email, out MailAddress? address)
+                            && address.Address == guest.Email
+                            && address.Host.Contains('.');
+        if (!isValidEmail)
+        {
+            throw new BookingRefusedException("L'adresse email est incorrecte. Exemple : nom@domaine.fr");
+        }
+        // Règle souple pour accepter les numéros étrangers. 20 caractères : limite de la base de données
+        string phone = guest.PhoneNumber;
+        bool isValidPhone = phone.Length <= 20
+                            && phone.Count(char.IsAsciiDigit) >= 6
+                            && phone.All(character => char.IsAsciiDigit(character) || " +.-()".Contains(character));
+        if (!isValidPhone)
+        {
+            throw new BookingRefusedException("Le numéro de téléphone est incorrect. Exemple : 06 12 34 56 78");
+        }
+
+        // Length : nombre de lettres. All : est-ce que toutes sont des majuscules de A à Z ?
+        string country = guest.Address.Country;
+        if (country.Length != 2 || !country.All(char.IsAsciiLetterUpper))
+        {
+            throw new BookingRefusedException("Le pays doit être un code de 2 lettres majuscules, par exemple FR.");
+        }
     }
 }
