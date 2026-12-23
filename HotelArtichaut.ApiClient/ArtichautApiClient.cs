@@ -6,18 +6,30 @@ using System.Net;
 
 namespace HotelArtichaut.ApiClient;
 
-// Parle à l'API de l'hôtel : connexion, réservations, chambres disponibles et réservation d'une chambre.
-// Le HttpClient est reçu de l'extérieur, ce qui permet de donner un faux client dans les tests
+/// <summary>
+/// Client de l'API de l'hôtel : connexion, réservations, chambres disponibles et réservation d'une chambre.
+/// </summary>
+/// <remarks>
+/// Le <see cref="HttpClient"/> est reçu de l'extérieur (injection de dépendance),
+/// ce qui permet de lui donner un faux réseau dans les tests.
+/// </remarks>
 public class ArtichautApiClient
 {
     private readonly HttpClient _httpClient;
 
+    /// <summary>
+    /// Crée le client de l'API.
+    /// </summary>
+    /// <param name="httpClient">Client HTTP déjà réglé (adresse de base, délai d'attente).</param>
     public ArtichautApiClient(HttpClient httpClient)
     {
         _httpClient = httpClient;
     }
 
-    // Vérifie que l'API répond. Renvoie false si elle est injoignable, sans planter
+    /// <summary>
+    /// Vérifie que l'API répond, sans jamais planter.
+    /// </summary>
+    /// <returns><c>true</c> si l'API répond ; <c>false</c> si elle est injoignable, en erreur ou trop lente.</returns>
     public async Task<bool> IsApiReadyAsync()
     {
         try
@@ -37,7 +49,14 @@ public class ArtichautApiClient
         }
     }
 
-    // Se connecte avec un compte de l'API. Si ça marche, le token est ajouté à tous les appels suivants
+    /// <summary>
+    /// Se connecte avec un compte de l'API. En cas de succès, le token est ajouté à tous les appels suivants.
+    /// </summary>
+    /// <param name="email">Email du compte.</param>
+    /// <param name="password">Mot de passe du compte.</param>
+    /// <returns><c>true</c> si la connexion a réussi ; <c>false</c> si les identifiants sont vides ou refusés.</returns>
+    /// <exception cref="InvalidOperationException">L'adresse de l'API n'est pas en HTTPS (hors poste local).</exception>
+    /// <exception cref="HttpRequestException">L'API est injoignable.</exception>
     public async Task<bool> LoginAsync(string email, string password)
     {
         // 1. Vérifier les identifiants : sans email ou mot de passe, inutile d'appeler l'API
@@ -76,22 +95,35 @@ public class ArtichautApiClient
         return true;
     }
 
-    // Se déconnecte : les appels suivants partiront sans token
+    /// <summary>
+    /// Se déconnecte : les appels suivants partiront sans token.
+    /// </summary>
     public void Logout()
     {
         _httpClient.DefaultRequestHeaders.Authorization = null;
     }
 
-    // Toutes les réservations (réservé aux admins).
-    // Attention : l'API n'envoie pas les réservations en attente de paiement
+    /// <summary>
+    /// Récupère toutes les réservations (réservé aux comptes administrateurs).
+    /// </summary>
+    /// <remarks>L'API n'envoie pas les réservations en attente de paiement.</remarks>
+    /// <returns>La liste des réservations, éventuellement vide.</returns>
+    /// <exception cref="HttpRequestException">L'API est injoignable ou refuse l'accès (401/403).</exception>
     public async Task<List<Booking>> GetBookingsAsync()
     {
         List<Booking>? bookings = await _httpClient.GetFromJsonAsync<List<Booking>>("admin/bookings");
         return bookings ?? [];
     }
 
-    // Réservations des clients présents entre deux dates, même s'ils sont arrivés avant.
-    // L'API ne sait pas filtrer par période : on filtre ici
+    /// <summary>
+    /// Récupère les réservations des clients présents entre deux dates, même s'ils sont arrivés avant.
+    /// </summary>
+    /// <remarks>L'API ne sait pas filtrer par période : le filtre est fait ici.</remarks>
+    /// <param name="start">Premier jour de la période.</param>
+    /// <param name="end">Dernier jour de la période (inclus).</param>
+    /// <returns>Les réservations qui chevauchent la période.</returns>
+    /// <exception cref="ArgumentException">La date de fin est avant la date de début.</exception>
+    /// <exception cref="HttpRequestException">L'API est injoignable ou refuse l'accès.</exception>
     public async Task<List<Booking>> GetBookingsAsync(DateOnly start, DateOnly end)
     {
         // Période impossible : mieux vaut une erreur qu'une liste vide trompeuse
@@ -108,7 +140,15 @@ public class ArtichautApiClient
             .ToList();
     }
 
-    // Chambres libres entre deux dates, pour un nombre de personnes donné
+    /// <summary>
+    /// Recherche les chambres libres entre deux dates, pour un nombre de personnes donné.
+    /// </summary>
+    /// <param name="checkIn">Date d'arrivée.</param>
+    /// <param name="checkOut">Date de départ.</param>
+    /// <param name="guestNumber">Nombre de personnes.</param>
+    /// <returns>Les chambres disponibles, éventuellement aucune.</returns>
+    /// <exception cref="ArgumentException">Le séjour ne dure pas au moins une nuit.</exception>
+    /// <exception cref="HttpRequestException">L'API est injoignable ou en erreur.</exception>
     public async Task<List<AvailableRoom>> GetAvailableRoomsAsync(DateOnly checkIn, DateOnly checkOut, int guestNumber)
     {
         // 1. Vérifier les dates : un séjour dure au moins une nuit.
@@ -129,8 +169,17 @@ public class ArtichautApiClient
         return rooms ?? [];
     }
 
-    // Réserve une chambre pour un client sans compte, et renvoie la confirmation.
-    // BookingRefusedException : réservation refusée, avec un message à montrer à l'employé
+    /// <summary>
+    /// Réserve une chambre pour un client sans compte, après avoir vérifié le client et la disponibilité.
+    /// </summary>
+    /// <param name="checkIn">Date d'arrivée.</param>
+    /// <param name="checkOut">Date de départ.</param>
+    /// <param name="roomId">Identifiant de la chambre choisie.</param>
+    /// <param name="guestNumber">Nombre de personnes.</param>
+    /// <param name="guest">Informations du client.</param>
+    /// <returns>La confirmation de la réservation créée.</returns>
+    /// <exception cref="BookingRefusedException">Réservation refusée, avec un message à montrer à l'employé.</exception>
+    /// <exception cref="HttpRequestException">L'API est injoignable ou en erreur.</exception>
     public async Task<BookingConfirmation> BookRoomAsync(DateOnly checkIn, DateOnly checkOut, int roomId, int guestNumber, GuestRequest guest)
     {
         // 1. Vérifier le client et le séjour, sans appeler l'API
