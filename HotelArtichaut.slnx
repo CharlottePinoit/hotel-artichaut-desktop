@@ -2,5 +2,6 @@
   <Project Path="HotelArtichaut.ApiClient.Tests/HotelArtichaut.ApiClient.Tests.csproj" />
   <Project Path="HotelArtichaut.ApiClient/HotelArtichaut.ApiClient.csproj" />
   <Project Path="HotelArtichaut.ConsoleApp/HotelArtichaut.ConsoleApp.csproj" />
+  <Project Path="HotelArtichaut.Desktop.Tests/HotelArtichaut.Desktop.Tests.csproj" />
   <Project Path="HotelArtichaut.Desktop/HotelArtichaut.Desktop.csproj" />
 </Solution>
