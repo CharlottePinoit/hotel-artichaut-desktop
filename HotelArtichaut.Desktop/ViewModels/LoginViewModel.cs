@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace HotelArtichaut.Desktop.ViewModels;
 
@@ -13,4 +14,21 @@ public partial class LoginViewModel : ViewModelBase
 
     [ObservableProperty]
     private string _password = string.Empty;
+    // Message affiché sous les champs. null = pas de message.
+    [ObservableProperty]
+    private string? _errorMessage;
+
+    // [RelayCommand] génère une commande publique "LoginCommand"
+    // que le bouton de la vue pourra déclencher.
+    [RelayCommand]
+    private void Login()
+    {
+        if (string.IsNullOrWhiteSpace(Email) || string.IsNullOrWhiteSpace(Password))
+        {
+            ErrorMessage = "Merci de saisir votre email et votre mot de passe.";
+            return;
+        }
+
+        ErrorMessage = null;
+    }
 }
