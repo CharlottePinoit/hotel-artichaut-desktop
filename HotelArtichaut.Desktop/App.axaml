@@ -2,14 +2,16 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="HotelArtichaut.Desktop.App"
              xmlns:local="using:HotelArtichaut.Desktop"
-             RequestedThemeVariant="Default">
-             <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
+             RequestedThemeVariant="Light">
 
+    <!-- Le ViewLocator associe chaque ViewModel à sa vue (LoginViewModel → LoginView) -->
     <Application.DataTemplates>
         <local:ViewLocator />
     </Application.DataTemplates>
 
     <Application.Styles>
         <Fluent2Theme />
+        <!-- Sans ce style, le DataGrid serait invisible sans aucune erreur -->
+        <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
     </Application.Styles>
 </Application>

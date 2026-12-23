@@ -7,11 +7,6 @@
              x:Class="HotelArtichaut.Desktop.Views.LoginView"
              x:DataType="vm:LoginViewModel">
 
-    <!-- Données pour l'aperçu uniquement -->
-    <Design.DataContext>
-        <vm:LoginViewModel />
-    </Design.DataContext>
-
     <!-- Fond vert foncé sur tout l'écran -->
     <Grid Background="#2D494C">
 
@@ -32,7 +27,8 @@
 
                 <StackPanel Spacing="6">
                     <TextBlock Text="Mot de passe" FontWeight="Bold" />
-                    <TextBox Text="{Binding Password}" PasswordChar="•" />
+                    <TextBox Text="{Binding Password}" PasswordChar="•"
+                             Classes="revealPasswordButton" />
                 </StackPanel>
 
                 <!-- Message d'erreur : visible seulement s'il y a un texte -->
@@ -45,7 +41,8 @@
                         Command="{Binding LoginCommand}"
                         HorizontalAlignment="Stretch"
                         HorizontalContentAlignment="Center"
-                        Background="#2D494C" Foreground="#FAFAFA" />
+                        Background="#2D494C" Foreground="#FAFAFA"
+                        IsDefault="True"/>
             </StackPanel>   <!-- ferme la colonne de la carte -->
         </Border>
     </Grid>

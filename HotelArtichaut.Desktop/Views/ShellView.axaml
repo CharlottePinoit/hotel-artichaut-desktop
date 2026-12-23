@@ -1,0 +1,64 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:HotelArtichaut.Desktop.ViewModels"
+             x:Class="HotelArtichaut.Desktop.Views.ShellView"
+             x:DataType="vm:ShellViewModel">
+
+    <!-- Menu aux couleurs de la maquette : sélecteurs de type CSS, comme dans le code du prof -->
+    <UserControl.Styles>
+        <Style Selector="ListBox.menu ListBoxItem">
+            <Setter Property="Background" Value="#2D494C" />
+            <Setter Property="Height" Value="48" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+            <Setter Property="Padding" Value="16,0" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="ListBox.menu ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#3C6165" />
+        </Style>
+        <Style Selector="ListBox.menu ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#E0C64D" />
+        </Style>
+        <Style Selector="ListBox.menu ListBoxItem TextBlock">
+            <Setter Property="Foreground" Value="#FAFAFA" />
+            <Setter Property="FontWeight" Value="Bold" />
+        </Style>
+        <Style Selector="ListBox.menu ListBoxItem:selected TextBlock">
+            <Setter Property="Foreground" Value="#2D494C" />
+        </Style>
+    </UserControl.Styles>
+
+    <DockPanel Background="#ECF2F0">
+
+        <!-- Bandeau du haut -->
+        <Border DockPanel.Dock="Top" Background="#2D494C" Height="72" Padding="32,0">
+            <Grid ColumnDefinitions="*,Auto,*">
+                <TextBlock Grid.Column="0" Text="Espace réception" Foreground="#FAFAFA"
+                           FontWeight="Bold" FontSize="18" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="L'artichaut" Foreground="#FAFAFA"
+                           FontSize="24" VerticalAlignment="Center" />
+                <Button Grid.Column="2" Content="Déconnexion" Command="{Binding LogoutCommand}"
+                        HorizontalAlignment="Right" VerticalAlignment="Center"
+                        Background="Transparent" Foreground="#FAFAFA"
+                        BorderBrush="#E0C64D" BorderThickness="1" />
+            </Grid>
+        </Border>
+
+        <!-- Menu de gauche (code du prof) -->
+        <Border DockPanel.Dock="Left" Width="240" Background="#FAFAFA" Padding="16,24">
+            <ListBox Classes="menu"
+                     ItemsSource="{Binding MenuItems}"
+                     SelectedItem="{Binding SelectedMenuItem}"
+                     Background="Transparent">
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:NavigationItem">
+                        <TextBlock Text="{Binding Title}" />
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Border>
+
+        <!-- Page sélectionnée : le ViewLocator choisit la vue -->
+        <ContentControl Content="{Binding CurrentPage}" />
+    </DockPanel>
+</UserControl>

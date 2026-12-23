@@ -1,0 +1,68 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:HotelArtichaut.Desktop.ViewModels"
+             xmlns:models="using:HotelArtichaut.Desktop.Models"
+             x:Class="HotelArtichaut.Desktop.Views.DashboardView"
+             x:DataType="vm:DashboardViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="Border.card">
+            <Setter Property="Background" Value="#FAFAFA" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="20,16" />
+            <Setter Property="BorderBrush" Value="#C7CFCA" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer>
+        <StackPanel Margin="32,28" Spacing="24">
+
+            <StackPanel Orientation="Horizontal" Spacing="16">
+                <TextBlock Text="Tableau de bord" FontSize="24" FontWeight="Bold" Foreground="#2D494C" />
+                <TextBlock Text="{Binding TodayLabel}" FontSize="18" Foreground="#8BA89A" VerticalAlignment="Bottom" />
+                <Button Content="Actualiser" Command="{Binding LoadCommand}" />
+            </StackPanel>
+
+            <TextBlock Text="{Binding ErrorMessage}" Foreground="#C0392B" TextWrapping="Wrap"
+                       IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+            <UniformGrid Columns="3" ColumnSpacing="16">
+                <Border Classes="card">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="Arrivées du jour" Foreground="#2D494C" />
+                        <TextBlock Text="{Binding ArrivalsToday}" FontSize="32" FontWeight="Bold" Foreground="#2D494C" />
+                    </StackPanel>
+                </Border>
+                <Border Classes="card">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="Départs du jour" Foreground="#2D494C" />
+                        <TextBlock Text="{Binding DeparturesToday}" FontSize="32" FontWeight="Bold" Foreground="#2D494C" />
+                    </StackPanel>
+                </Border>
+                <Border Classes="card">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="Clients présents ce soir" Foreground="#2D494C" />
+                        <TextBlock Text="{Binding GuestsPresentToday}" FontSize="32" FontWeight="Bold" Foreground="#2D494C" />
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <TextBlock Text="Réservations des 7 prochains jours" FontSize="18" FontWeight="Bold" Foreground="#2D494C" />
+
+            <DataGrid ItemsSource="{Binding WeekBookings}" AutoGenerateColumns="False" IsReadOnly="True"
+                      Height="360" GridLinesVisibility="Horizontal"
+                      Background="#FAFAFA" BorderBrush="#C7CFCA" BorderThickness="1">
+                <DataGrid.Columns>
+                    <!-- x:DataType : chaque ligne est un BookingRow, pas le ViewModel -->
+                    <DataGridTextColumn x:DataType="models:BookingRow" Header="N°" Binding="{Binding BookingId}" Width="80" />
+                    <DataGridTextColumn x:DataType="models:BookingRow" Header="Client" Binding="{Binding Client}" Width="*" />
+                    <DataGridTextColumn x:DataType="models:BookingRow" Header="Chambre(s)" Binding="{Binding Rooms}" Width="120" />
+                    <DataGridTextColumn x:DataType="models:BookingRow" Header="Arrivée" Binding="{Binding CheckIn}" Width="120" />
+                    <DataGridTextColumn x:DataType="models:BookingRow" Header="Départ" Binding="{Binding CheckOut}" Width="120" />
+                    <DataGridTextColumn x:DataType="models:BookingRow" Header="Statut" Binding="{Binding Status}" Width="170" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

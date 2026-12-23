@@ -1,0 +1,11 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:HotelArtichaut.Desktop.ViewModels"
+             x:Class="HotelArtichaut.Desktop.Views.ComingSoonView"
+             x:DataType="vm:ComingSoonViewModel">
+    <StackPanel Margin="32,28" Spacing="12">
+        <TextBlock Text="{Binding Title}" FontSize="24" FontWeight="Bold" Foreground="#2D494C" />
+        <TextBlock Text="Cet écran est prévu dans la maquette et sera développé prochainement."
+                   Foreground="#2D494C" />
+    </StackPanel>
+</UserControl>
