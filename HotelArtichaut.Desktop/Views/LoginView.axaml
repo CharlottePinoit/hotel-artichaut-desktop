@@ -1,0 +1,40 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:HotelArtichaut.Desktop.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="800"
+             x:Class="HotelArtichaut.Desktop.Views.LoginView"
+             x:DataType="vm:LoginViewModel">
+
+    <!-- Données pour l'aperçu uniquement -->
+    <Design.DataContext>
+        <vm:LoginViewModel />
+    </Design.DataContext>
+
+    <!-- Fond vert foncé sur tout l'écran -->
+    <Grid Background="#2D494C">
+
+        <!-- La carte blanche, centrée -->
+        <Border Background="#FAFAFA" CornerRadius="12" Padding="40" Width="440"
+                HorizontalAlignment="Center" VerticalAlignment="Center">
+
+            <!-- Tout le contenu de la carte, empilé en colonne -->
+            <StackPanel Spacing="16">
+                <TextBlock Text="Espace réception" FontSize="24" FontWeight="Bold"
+                           HorizontalAlignment="Center" />
+
+                <StackPanel Spacing="6">
+                    <TextBlock Text="Email" FontWeight="Bold" />
+                    <TextBox Text="{Binding Email}"
+                             PlaceholderText="prenom.nom@artichaut.fr" />
+                </StackPanel>
+
+                <StackPanel Spacing="6">
+                    <TextBlock Text="Mot de passe" FontWeight="Bold" />
+                    <TextBox Text="{Binding Password}" PasswordChar="•" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>
